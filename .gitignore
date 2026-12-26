@@ -1,0 +1,17 @@
+# Build
+/CursorWechsler.exe
+/dist/
+*.pdb
+
+# Importierte Cursor-Packs bleiben lokal (fremde Lizenzen), nur die eigenen Beispiele kommen ins Repo
+/assets/*
+!/assets/Pfeil Blau/
+!/assets/Pfeil Lila/
+!/assets/Pfeil Rosa/
+
+# Editor und System
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
