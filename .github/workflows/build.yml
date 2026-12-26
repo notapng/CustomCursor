@@ -9,11 +9,17 @@ on:
 permissions:
   contents: write # für das Release
 
+# Läufe desselben Branches nacheinander, damit keine Versionsnummer doppelt vergeben wird
+concurrency:
+  group: build-${{ github.ref }}
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # alle Tags, für die nächste Versionsnummer
 
       - name: Bauen
         shell: cmd
@@ -34,8 +40,21 @@ jobs:
           path: dist/Cursor-Wechsler
 
       - name: Release anlegen
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$env:GITHUB_REF_NAME" dist/Cursor-Wechsler.zip --title "$env:GITHUB_REF_NAME" --generate-notes
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+          } else {
+            $pattern = '^v\d+\.\d+\.\d+$'
+            if (@(git tag --points-at HEAD) -match $pattern) {
+              Write-Host 'Dieser Commit hat schon ein Versions-Tag, kein weiteres Release.'
+              exit 0
+            }
+            # Höchste vorhandene Version, letzte Stelle + 1
+            $last = @(git tag --list) -match $pattern | ForEach-Object { [version]$_.Substring(1) } | Sort-Object | Select-Object -Last 1
+            $tag = if ($last) { "v$($last.Major).$($last.Minor).$($last.Build + 1)" } else { 'v1.0.0' }
+          }
+          gh release create $tag dist/Cursor-Wechsler.zip --target $env:GITHUB_SHA --title $tag --generate-notes

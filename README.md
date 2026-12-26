@@ -44,11 +44,13 @@ CursorWechsler.exe --reset
 
 `build.cmd` ausführen. Das Skript nutzt den in Windows enthaltenen C#-Compiler, ein SDK ist nicht nötig.
 
-Bei jedem Push auf `main` baut GitHub Actions das Programm. Ein Tag erzeugt zusätzlich ein Release:
+Bei jedem Push auf `main` baut GitHub Actions das Programm. Klappt der Build, entsteht automatisch ein Release mit `Cursor-Wechsler.zip`. Die letzte Stelle der Version zählt dabei hoch (`v1.0.0`, `v1.0.1`, ...).
+
+Für einen größeren Versionssprung selbst ein Tag setzen, danach wird von dort weitergezählt:
 
 ```bat
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 ## Was geändert wird
